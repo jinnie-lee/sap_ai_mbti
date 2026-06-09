@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>우리 회사 AI MBTI — SAP Joule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --sap-blue: #0070F2;
+    --sap-blue-light: #E6F1FB;
+    --sap-blue-mid: #B5D4F4;
+    --sap-blue-dark: #0C447C;
+    --sap-blue-text: #185FA5;
+    --bg: #F7F8FA;
+    --card-bg: #FFFFFF;
+    --surface: #F0F2F5;
+    --border: rgba(0,0,0,0.10);
+    --border-med: rgba(0,0,0,0.16);
+    --text-primary: #1A1A2E;
+    --text-secondary: #5E6270;
+    --text-hint: #9EA3B0;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --success-bg: #E1F5EE;
+    --success-text: #085041;
+    --warning-bg: #FAEEDA;
+    --warning-text: #633806;
+    --purple-bg: #EEEDFE;
+    --purple-text: #3C3489;
+    --red-light: #FCEBEB;
+    --red-text: #791F1F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--card-bg);
+    position: relative;
+  }
+
+  .scr { display: none; padding: 1.5rem 1.25rem 3rem; }
+  .scr.on { display: block; }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .sap-pill {
+    background: var(--sap-blue); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+    padding: 4px 12px; border-radius: 20px;
+  }
+  .topbar-right { font-size: 11px; color: var(--text-hint); }
+  .step-dots { display: flex; gap: 5px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #D6D9E0; }
+  .dot.done { background: var(--sap-blue); }
+  .dot.cur { background: var(--sap-blue); width: 20px; border-radius: 4px; }
+
+  /* ── Intro ── */
+  .intro-hero { text-align: center; padding: 1rem 0 2rem; }
+  .hero-icon { font-size: 64px; display: block; margin-bottom: 1rem;
+    animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    color: var(--sap-blue); margin-bottom: 0.4rem; text-transform: uppercase;
+  }
+  .hero-title {
+    font-size: 26px; font-weight: 700; color: var(--text-primary);
+    line-height: 1.3; margin-bottom: 0.6rem;
+  }
+  .hero-sub {
+    font-size: 13px; color: var(--text-secondary);
+    line-height: 1.7; margin-bottom: 1.75rem;
+  }
+  .tag-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 4px 11px;
+    border-radius: 20px; background: var(--sap-blue-light); color: var(--sap-blue-dark);
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    width: 100%; padding: 16px;
+    background: var(--sap-blue); color: #fff;
+    border: none; border-radius: var(--radius-md);
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: opacity .15s; letter-spacing: 0.2px;
+  }
+  .btn-primary:active { opacity: .85; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+  .btn-secondary {
+    width: 100%; padding: 13px;
+    background: var(--card-bg); color: var(--text-primary);
+    border: 1px solid var(--border-med); border-radius: var(--radius-md);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background .15s;
+  }
+  .btn-secondary:hover { background: var(--surface); }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn-primary, .btn-row .btn-secondary { flex: 1; }
+
+  .hint-text {
+    text-align: center; font-size: 11px; color: var(--text-hint); margin-top: 0.75rem;
+  }
+
+  /* ── Progress ── */
+  .prog-bar {
+    height: 5px; background: var(--surface);
+    border-radius: 99px; margin-bottom: 1.75rem; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; background: var(--sap-blue);
+    border-radius: 99px; transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Question ── */
+  .q-scene { text-align: center; padding: 0.25rem 0 1.5rem; }
+  .q-emoji { font-size: 44px; display: block; margin-bottom: 0.75rem; }
+  .q-sit-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: var(--sap-blue); text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .q-text {
+    font-size: 17px; font-weight: 700; color: var(--text-primary);
+    line-height: 1.5; margin-bottom: 0;
+  }
+
+  /* ── Options ── */
+  .opt {
+    width: 100%; padding: 14px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-family: inherit; font-size: 13px; color: var(--text-primary);
+    text-align: left; cursor: pointer; margin-bottom: 10px;
+    transition: all .15s; display: flex; align-items: flex-start; gap: 12px;
+    line-height: 1.55;
+  }
+  .opt:hover { border-color: var(--sap-blue); background: var(--sap-blue-light); }
+  .opt:active { transform: scale(.98); }
+  .opt.sel {
+    border: 2px solid var(--sap-blue);
+    background: var(--sap-blue-light);
+    color: var(--sap-blue-dark);
+  }
+  .opt-badge {
+    min-width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    color: var(--text-secondary);
+  }
+  .opt.sel .opt-badge { background: var(--sap-blue); color: #fff; border-color: var(--sap-blue); }
+  .opt-sub { font-size: 10px; color: var(--text-hint); margin-bottom: 3px; font-weight: 500; }
+  .opt.sel .opt-sub { color: var(--sap-blue-text); }
+
+  /* ── Loading ── */
+  .loading-wrap { text-align: center; padding: 4rem 1rem; }
+  .loading-icon { font-size: 48px; display: block; margin-bottom: 1.25rem;
+    animation: spin 1.1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-msg { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+
+  /* ── Result ── */
+  .result-hero { text-align: center; padding: 0.5rem 0 1.25rem; }
+  .r-emoji { font-size: 60px; display: block; margin-bottom: 0.75rem;
+    animation: pop .55s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from{transform:scale(0.3);opacity:0} to{transform:scale(1);opacity:1} }
+  .r-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: var(--text-hint); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .r-name { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem; }
+  .r-en { font-size: 13px; color: var(--text-secondary); margin-bottom: 0.9rem; }
+  .badge-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .badge { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+
+  .score-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 1rem; }
+  .score-card {
+    background: var(--surface); border-radius: var(--radius-sm);
+    padding: 0.85rem; text-align: center;
+  }
+  .score-val { font-size: 20px; color: var(--text-primary); margin-bottom: 2px; letter-spacing: 1px; }
+  .score-lbl { font-size: 11px; color: var(--text-secondary); }
+
+  .info-card {
+    background: var(--surface); border-radius: var(--radius-md);
+    padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+  }
+  .info-card-head {
+    font-size: 11px; font-weight: 700; color: var(--text-secondary);
+    margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .info-card-body { font-size: 13px; color: var(--text-primary); line-height: 1.7; }
+
+  .joule-card {
+    background: var(--sap-blue-light); border-radius: var(--radius-md);
+    padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  }
+  .joule-card-head {
+    font-size: 11px; font-weight: 700; color: var(--sap-blue-dark);
+    margin-bottom: 0.6rem; display: flex; align-items: center; gap: 7px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .joule-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sap-blue); flex-shrink: 0; }
+  .joule-list { list-style: none; }
+  .joule-list li {
+    font-size: 13px; color: var(--sap-blue-text);
+    padding: 4px 0; line-height: 1.55;
+  }
+  .joule-list li::before { content: "→  "; color: var(--sap-blue); font-weight: 700; }
+
+  .action-row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+  .action-btn {
+    flex: 1; padding: 11px 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-family: inherit;
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    cursor: pointer; text-align: center; transition: background .15s;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .action-btn:hover { background: #E8EAF0; }
+
+  /* ── Form ── */
+  .result-summary-bar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border-radius: var(--radius-md);
+    padding: 0.85rem 1rem; margin-bottom: 1.5rem;
+  }
+  .rsb-ico { font-size: 28px; flex-shrink: 0; }
+  .rsb-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .rsb-en { font-size: 11px; color: var(--text-secondary); }
+
+  .form-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: var(--text-hint); text-transform: uppercase;
+    margin: 1.25rem 0 0.75rem;
+  }
+  .field { margin-bottom: 0.9rem; }
+  .field-label {
+    font-size: 12px; font-weight: 700; color: var(--text-secondary);
+    margin-bottom: 0.35rem; display: flex; align-items: center; gap: 3px;
+  }
+  .req { color: #E24B4A; font-size: 11px; }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%; padding: 11px 13px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; color: var(--text-primary);
+    background: var(--card-bg);
+    transition: border-color .15s, box-shadow .15s;
+    outline: none; -webkit-appearance: none;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--text-hint); font-size: 13px; }
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: var(--sap-blue);
+    box-shadow: 0 0 0 3px rgba(0,112,242,0.12);
+  }
+  .field textarea { resize: none; line-height: 1.6; }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239EA3B0' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 13px center;
+    padding-right: 36px; cursor: pointer;
+  }
+  .field-err { font-size: 11px; color: #A32D2D; margin-top: 4px; display: none; }
+  .field.has-err input,
+  .field.has-err textarea,
+  .field.has-err select { border-color: #E24B4A; box-shadow: 0 0 0 3px rgba(226,75,74,0.1); }
+  .field.has-err .field-err { display: block; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+
+  .privacy-note {
+    font-size: 11px; color: var(--text-secondary);
+    line-height: 1.65; margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface); border-radius: var(--radius-sm);
+    display: flex; gap: 7px; align-items: flex-start;
+  }
+  .privacy-note i { flex-shrink: 0; margin-top: 1px; color: var(--text-hint); }
+
+  .back-link {
+    display: block; text-align: center;
+    font-size: 12px; color: var(--text-hint);
+    cursor: pointer; padding: 0.6rem; margin-top: 0.25rem;
+    transition: color .15s;
+  }
+  .back-link:hover { color: var(--text-secondary); }
+
+  /* ── Done ── */
+  .done-wrap { text-align: center; padding: 2.5rem 0.5rem 1.5rem; }
+  .done-icon { font-size: 60px; display: block; margin-bottom: 1.1rem;
+    animation: pop .55s cubic-bezier(.34,1.56,.64,1); }
+  .done-title { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+  .done-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 1.75rem; }
+  .done-email { font-weight: 700; color: var(--text-primary); }
+
+  .done-card {
+    background: var(--sap-blue-light);
+    border-radius: var(--radius-md); padding: 1rem 1.25rem;
+    margin-bottom: 1.75rem; text-align: left;
+  }
+  .done-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 6px 0; border-bottom: 1px solid var(--sap-blue-mid);
+  }
+  .done-row:last-child { border-bottom: none; }
+  .done-lbl { font-size: 11px; color: var(--sap-blue-text); flex-shrink: 0; width: 64px; font-weight: 500; }
+  .done-val { font-size: 12px; color: var(--sap-blue-dark); font-weight: 700; text-align: right; word-break: break-all; }
+
+  @media (min-width: 421px) {
+    body { padding: 2rem 1rem; align-items: flex-start; }
+    .app { border-radius: var(--radius-xl); min-height: auto; box-shadow: 0 4px 32px rgba(0,0,0,0.08); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INTRO -->
+  <div id="s-intro" class="scr on">
+    <div class="topbar">
+      <span class="sap-pill">SAP S/4HANA Joule</span>
+      <span class="topbar-right">AI 유형 진단</span>
+    </div>
+    <div class="intro-hero">
+      <span class="hero-icon">🤖</span>
+      <p class="eyebrow">AI MBTI</p>
+      <h1 class="hero-title">우리 회사 ERP에<br>AI를 붙이면?</h1>
+      <p class="hero-sub">딱 3문제로 알아보는<br>우리 조직의 <strong>SAP Joule 활용 유형</strong></p>
+      <div class="tag-row">
+        <span class="tag">⏱ 1분 완성</span>
+        <span class="tag">🎯 6가지 결과</span>
+        <span class="tag">💡 Joule 맞춤 추천</span>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="goQ(0)">지금 바로 진단하기 →</button>
+    <p class="hint-text">S/4HANA 사용 중인 조직이라면 꼭 해보세요</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="s-q" class="scr">
+    <div class="topbar">
+      <span class="sap-pill">SAP Joule</span>
+      <div class="step-dots" id="dots"></div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog"></div></div>
+    <div class="q-scene">
+      <span class="q-emoji" id="q-ico"></span>
+      <p class="q-sit-label" id="q-sit"></p>
+      <p class="q-text" id="q-txt"></p>
+    </div>
+    <div id="q-opts"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="s-loading" class="scr">
+    <div class="loading-wrap">
+      <span class="loading-icon">⚙️</span>
+      <p class="loading-msg" id="load-txt">Joule이 분석 중입니다...</p>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="s-result" class="scr">
+    <div class="topbar">
+      <span class="sap-pill">SAP Joule</span>
+      <span class="topbar-right">진단 완료</span>
+    </div>
+    <div class="result-hero">
+      <span class="r-emoji" id="r-ico"></span>
+      <p class="r-eyebrow">나의 AI MBTI 유형</p>
+      <p class="r-name" id="r-name"></p>
+      <p class="r-en" id="r-en"></p>
+      <div class="badge-row" id="r-badges"></div>
+    </div>
+    <div class="score-grid" id="r-scores"></div>
+    <div class="info-card">
+      <p class="info-card-head"><i class="ti ti-clipboard-text" style="font-size:14px"></i> 진단 결과</p>
+      <p class="info-card-body" id="r-desc"></p>
+    </div>
+    <div class="info-card">
+      <p class="info-card-head"><i class="ti ti-alert-triangle" style="font-size:14px"></i> 지금 당장 조심해야 할 것</p>
+      <p class="info-card-body" id="r-warn"></p>
+    </div>
+    <div class="joule-card">
+      <p class="joule-card-head"><span class="joule-dot"></span>Joule이 추천하는 S/4HANA 시나리오</p>
+      <ul class="joule-list" id="r-rec"></ul>
+    </div>
+    <div class="action-row">
+      <button class="action-btn" onclick="copyResult()">
+        <i class="ti ti-copy" style="font-size:14px"></i> 결과 복사
+      </button>
+      <button class="action-btn" onclick="retake()">
+        <i class="ti ti-refresh" style="font-size:14px"></i> 다시 하기
+      </button>
+    </div>
+    <button class="btn-primary" onclick="openForm()">Joule 상담 신청 →</button>
+  </div>
+
+  <!-- FORM -->
+  <div id="s-form" class="scr">
+    <div class="topbar">
+      <span class="sap-pill">SAP Joule</span>
+      <span class="topbar-right">상담 신청</span>
+    </div>
+
+    <div class="result-summary-bar">
+      <span class="rsb-ico" id="f-ico"></span>
+      <div>
+        <p class="rsb-name" id="f-rname"></p>
+        <p class="rsb-en" id="f-ren"></p>
+      </div>
+    </div>
+
+    <p class="form-section-label"><i class="ti ti-user" style="font-size:12px;vertical-align:-1px"></i> 담당자 정보</p>
+
+    <div class="field" id="wrap-company">
+      <p class="field-label">회사명 <span class="req">*</span></p>
+      <input type="text" id="f-company" placeholder="예: 현대자동차㈜">
+      <p class="field-err">회사명을 입력해주세요.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="field" id="wrap-uname">
+        <p class="field-label">이름 <span class="req">*</span></p>
+        <input type="text" id="f-uname" placeholder="홍길동">
+        <p class="field-err">이름을 입력해주세요.</p>
+      </div>
+      <div class="field">
+        <p class="field-label">직급</p>
+        <select id="f-rank">
+          <option value="">선택</option>
+          <option>사원/주임</option>
+          <option>대리</option>
+          <option>과장</option>
+          <option>차장</option>
+          <option>부장</option>
+          <option>임원</option>
+          <option>기타</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" id="wrap-dept">
+      <p class="field-label">조직명 / 부서명 <span class="req">*</span></p>
+      <input type="text" id="f-dept" placeholder="예: IT기획팀, 생산혁신실">
+      <p class="field-err">조직명을 입력해주세요.</p>
+    </div>
+
+    <div class="field" id="wrap-email">
+      <p class="field-label">이메일 <span class="req">*</span></p>
+      <input type="email" id="f-email" placeholder="example@company.com">
+      <p class="field-err">올바른 이메일 주소를 입력해주세요.</p>
+    </div>
+
+    <p class="form-section-label"><i class="ti ti-message" style="font-size:12px;vertical-align:-1px"></i> 추가 문의</p>
+    <div class="field">
+      <p class="field-label">남기고 싶은 말</p>
+      <textarea id="f-memo" rows="4" placeholder="현재 S/4HANA 버전, 관심 있는 Joule 시나리오, 추진 시기 등 자유롭게 남겨주세요."></textarea>
+    </div>
+
+    <div class="privacy-note">
+      <i class="ti ti-lock" style="font-size:14px"></i>
+      입력하신 개인정보는 SAP Joule 상담 목적으로만 사용되며, 관련 법령에 따라 안전하게 보호됩니다.
+    </div>
+
+    <button class="btn-primary" onclick="submitForm()">상담 신청 완료하기</button>
+    <span class="back-link" onclick="show('s-result')">← 진단 결과로 돌아가기</span>
+  </div>
+
+  <!-- DONE -->
+  <div id="s-done" class="scr">
+    <div class="done-wrap">
+      <span class="done-icon">🎉</span>
+      <p class="done-title">신청이 완료됐어요!</p>
+      <p class="done-sub">SAP Joule 전문가가<br><span class="done-email" id="d-email"></span>으로<br>영업일 기준 1~2일 내 연락드릴게요.</p>
+    </div>
+    <div class="done-card" id="done-summary"></div>
+    <button class="btn-secondary" onclick="retake()">처음으로 돌아가기</button>
+  </div>
+
+</div>
+
+<script>
+const Qs = [
+  {
+    ico: "🏭", sit: "Q1 · S/4HANA 현황",
+    txt: "S/4HANA에서 월말 결산·재고 마감 같은 반복 업무, 지금 어떻게 처리하고 있나요?",
+    opts: [
+      { lbl:"A", sub:"우리는 수동 처리 중", txt:"담당자가 직접 트랜잭션 돌리고 엑셀 정리… 매달 야근 국룰이다 😇", val:0 },
+      { lbl:"B", sub:"이미 자동화 중",      txt:"Automation 또는 자체 스크립트로 어느 정도 자동화돼 있다 🤖", val:1 }
+    ]
+  },
+  {
+    ico: "💬", sit: "Q2 · 자연어 인터페이스",
+    txt: "Joule에게 '이번 달 자재 원가 왜 올랐어?'라고 물어볼 수 있다면?",
+    opts: [
+      { lbl:"A", sub:"지금 당장 쓰고 싶다", txt:"당장 도입하고 싶다. 매번 트랜잭션 찾는 게 너무 귀찮다 😤", val:1 },
+      { lbl:"B", sub:"데이터 정리 먼저",    txt:"먼저 데이터 품질부터 올려야 AI도 쓸 수 있을 것 같다 🗂️", val:0 }
+    ]
+  },
+  {
+    ico: "🔮", sit: "Q3 · AI 의사결정 범위",
+    txt: "AI가 구매 발주나 생산 계획을 '자동 추천'해준다면 어디까지 믿을 수 있나요?",
+    opts: [
+      { lbl:"A", sub:"사람이 최종 결정",  txt:"추천은 환영, 하지만 최종 결정은 사람이 해야 안심된다 🙋", val:0 },
+      { lbl:"B", sub:"AI에게 위임 가능", txt:"신뢰 가능한 AI라면 루틴 의사결정은 AI에게 넘겨도 된다 🚀", val:1 }
+    ]
+  }
+];
+
+const Types = {
+  "000": {
+    ico:"📋", name:"ERP 달인, AI 입문생", en:"ERP Master · AI Starter",
+    badges:[{t:"S/4 베테랑",bg:"#E6F1FB",tc:"#0C447C"},{t:"AI 첫걸음",bg:"#E1F5EE",tc:"#085041"}],
+    scores:[{v:"★★★★★",l:"ERP 숙련도"},{v:"★☆☆☆☆",l:"AI 활용도"}],
+    desc:"S/4HANA 트랜잭션은 눈 감고도 누르지만 AI는 아직 낯선 단계예요. 데이터는 이미 충분히 쌓여 있어요 — 이제 Joule만 붙이면 됩니다.",
+    warn:"'우리 데이터는 특별해서 AI가 못 읽어'라는 생각 주의! Joule은 S/4HANA 데이터 구조를 이미 이해하고 있어요.",
+    rec:["Joule for Finance — 결산 자동화 첫 시나리오","Joule Copilot for MM — 자재 조회 자연어화","SAP AI Core on BTP — 기존 S/4 데이터로 빠른 POC"]
+  },
+  "001": {
+    ico:"⚡", name:"자동화 마니아", en:"Automation Enthusiast",
+    badges:[{t:"운영 효율화",bg:"#E1F5EE",tc:"#085041"},{t:"AI 위임 준비",bg:"#EEEDFE",tc:"#3C3489"}],
+    scores:[{v:"★★★☆☆",l:"자동화 성숙도"},{v:"★★★☆☆",l:"AI 신뢰도"}],
+    desc:"반복 업무는 이미 자동화되어 있고, AI 의사결정 위임에도 열린 마음을 가진 타입이에요. S/4HANA + Joule의 자율화 여정을 가장 빠르게 달릴 수 있어요.",
+    warn:"자동화 스크립트와 Joule이 충돌하지 않도록 통합 아키텍처를 먼저 설계해야 해요.",
+    rec:["Joule for Production Planning — 자동 추천 발주","Intelligent Scenario Automation + Joule","SAP Build Process Automation — 기존 자동화와 연계"]
+  },
+  "010": {
+    ico:"🗂️", name:"데이터 정리왕", en:"Data Quality Champion",
+    badges:[{t:"거버넌스 중심",bg:"#FAEEDA",tc:"#633806"},{t:"AI 준비 중",bg:"#E6F1FB",tc:"#0C447C"}],
+    scores:[{v:"★★★★☆",l:"데이터 신뢰도"},{v:"★★☆☆☆",l:"AI 도입속도"}],
+    desc:"데이터 품질에 진심인 타입이에요. 느리지만 가장 탄탄하게 AI를 도입할 수 있는 기반을 갖추고 있어요. Joule이 제대로 동작하려면 당신 같은 사람이 필요해요!",
+    warn:"완벽한 데이터를 기다리다 AI 도입 타이밍을 놓칠 수 있어요. '80% 완성'에서도 Joule은 충분히 가치를 냅니다.",
+    rec:["SAP Datasphere — S/4HANA 데이터 패브릭 구성","Joule for Data Insights — 품질 이슈 자동 탐지","MDG(Master Data Governance) + Joule 연계"]
+  },
+  "011": {
+    ico:"🚀", name:"AI 네이티브 선구자", en:"AI Native Pioneer",
+    badges:[{t:"풀스택 AI",bg:"#0070F2",tc:"#fff"},{t:"S/4 통합형",bg:"#EEEDFE",tc:"#3C3489"}],
+    scores:[{v:"★★★★★",l:"AI 활용 의지"},{v:"★★★★☆",l:"도입 준비도"}],
+    desc:"자동화도 되어 있고, AI 의사결정 위임에도 적극적인 조직이에요. S/4HANA + Joule의 풀포텐셜을 발휘할 수 있는 가장 이상적인 유형입니다!",
+    warn:"너무 빠른 확산이 오히려 독이 될 수 있어요. 변경관리(Change Management)와 사용자 교육을 병행하세요.",
+    rec:["Joule for End-to-End Supply Chain 자율화","SAP Signavio + Joule — 프로세스 인텔리전스","Autonomous Manufacturing GTM 로드맵 수립"]
+  },
+  "100": {
+    ico:"🤔", name:"현실주의 탐색자", en:"Pragmatic Explorer",
+    badges:[{t:"신중한 도입",bg:"#FAECE7",tc:"#712B13"},{t:"사람 중심",bg:"#F1EFE8",tc:"#444441"}],
+    scores:[{v:"★★☆☆☆",l:"AI 도입 현황"},{v:"★★★☆☆",l:"현실적 판단력"}],
+    desc:"AI의 가능성은 보이지만 섣불리 움직이지 않는 현실주의자예요. Joule의 'Human-in-the-Loop' 설계와 딱 맞아요.",
+    warn:"'아직 때가 아니야'를 반복하다 경쟁사에 뒤처질 수 있어요. 소규모 POC로 먼저 감을 잡아보세요.",
+    rec:["Joule Copilot (Read-Only 모드) — 부담 없이 시작","SAP AI Ethics & Governance 프레임워크 리뷰","Joule for HR — 저위험 영역에서 AI 경험 쌓기"]
+  },
+  "101": {
+    ico:"💡", name:"인사이트 헌터", en:"Insight Hunter",
+    badges:[{t:"분석 선호",bg:"#EEEDFE",tc:"#3C3489"},{t:"질문형 AI",bg:"#E6F1FB",tc:"#0C447C"}],
+    scores:[{v:"★★★★☆",l:"데이터 분석력"},{v:"★★★☆☆",l:"AI 활용도"}],
+    desc:"자연어로 ERP에 질문하고 싶지만 자동 실행은 아직 조심스러운 유형이에요. Analytics Cloud 연계가 핵심이에요.",
+    warn:"Joule에게 계속 '왜?'만 물으면 의사결정 속도가 느려질 수 있어요. 루틴 액션은 자동화 위임도 테스트해보세요.",
+    rec:["Joule for SAP Analytics Cloud — 자연어 데이터 분석","S/4HANA Embedded Analytics + Joule Copilot","Joule for FI/CO — 원가 분석 자연어 인터페이스"]
+  }
+};
+
+const loadMsgs = ["Joule이 열심히 분석 중...","S/4HANA 데이터 스캔 중...","AI 유형 매칭 중...","결과 거의 다 됐어요!"];
+let ans = [], cur = 0, curType = null;
+
+function show(id) {
+  document.querySelectorAll(".scr").forEach(s => s.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  window.scrollTo(0,0);
+}
+
+function goQ(i) { cur = i; show("s-q"); renderQ(); }
+
+function renderDots(n) {
+  document.getElementById("dots").innerHTML =
+    Qs.map((_,i) => `<div class="dot${i<n?" done":i===n?" cur":""}"></div>`).join("");
+}
+
+function renderQ() {
+  const q = Qs[cur];
+  document.getElementById("prog").style.width = `${((cur+1)/3)*100}%`;
+  renderDots(cur);
+  document.getElementById("q-ico").textContent = q.ico;
+  document.getElementById("q-sit").textContent = q.sit;
+  document.getElementById("q-txt").textContent = q.txt;
+  const c = document.getElementById("q-opts"); c.innerHTML = "";
+  q.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="opt-badge">${o.lbl}</span><div><p class="opt-sub">${o.sub}</p><span>${o.txt}</span></div>`;
+    b.onclick = () => {
+      document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+      setTimeout(() => { ans.push(o.val); cur < 2 ? goQ(cur+1) : runLoading(); }, 320);
+    };
+    c.appendChild(b);
+  });
+}
+
+function runLoading() {
+  show("s-loading"); let i = 0;
+  const el = document.getElementById("load-txt");
+  el.textContent = loadMsgs[0];
+  const t = setInterval(() => {
+    i++; if (i < loadMsgs.length) el.textContent = loadMsgs[i];
+    else { clearInterval(t); showResult(); }
+  }, 620);
+}
+
+function showResult() {
+  const key = ans.join("");
+  curType = Types[key] || Types["000"];
+  const r = curType;
+  document.getElementById("r-ico").textContent = r.ico;
+  document.getElementById("r-name").textContent = r.name;
+  document.getElementById("r-en").textContent = r.en;
+  document.getElementById("r-badges").innerHTML = r.badges.map(b =>
+    `<span class="badge" style="background:${b.bg};color:${b.tc}">${b.t}</span>`).join("");
+  document.getElementById("r-scores").innerHTML = r.scores.map(s =>
+    `<div class="score-card"><div class="score-val">${s.v}</div><div class="score-lbl">${s.l}</div></div>`).join("");
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-warn").textContent = r.warn;
+  document.getElementById("r-rec").innerHTML = r.rec.map(s => `<li>${s}</li>`).join("");
+  show("s-result");
+}
+
+function openForm() {
+  if (!curType) return;
+  document.getElementById("f-ico").textContent = curType.ico;
+  document.getElementById("f-rname").textContent = curType.name;
+  document.getElementById("f-ren").textContent = curType.en;
+  show("s-form");
+}
+
+function validate() {
+  let ok = true;
+  const checks = [
+    { id:"f-company", wrap:"wrap-company", fn: v => v.trim() },
+    { id:"f-uname",   wrap:"wrap-uname",   fn: v => v.trim() },
+    { id:"f-dept",    wrap:"wrap-dept",    fn: v => v.trim() },
+    { id:"f-email",   wrap:"wrap-email",   fn: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) }
+  ];
+  checks.forEach(c => {
+    const el = document.getElementById(c.id);
+    const wrap = document.getElementById(c.wrap);
+    if (!c.fn(el.value)) { wrap.classList.add("has-err"); ok = false; }
+    else wrap.classList.remove("has-err");
+  });
+  return ok;
+}
+
+function submitForm() {
+  if (!validate()) return;
+  const company = document.getElementById("f-company").value.trim();
+  const uname   = document.getElementById("f-uname").value.trim();
+  const rank    = document.getElementById("f-rank").value;
+  const dept    = document.getElementById("f-dept").value.trim();
+  const email   = document.getElementById("f-email").value.trim();
+  const memo    = document.getElementById("f-memo").value.trim();
+
+  document.getElementById("d-email").textContent = email;
+  const rows = [];
+  if (curType) rows.push({ l:"AI 유형", v: curType.name });
+  rows.push({ l:"회사명", v: company });
+  rows.push({ l:"이름", v: uname + (rank ? ` (${rank})` : "") });
+  rows.push({ l:"조직명", v: dept });
+  rows.push({ l:"이메일", v: email });
+  if (memo) rows.push({ l:"메모", v: memo.length > 50 ? memo.slice(0,50)+"…" : memo });
+  document.getElementById("done-summary").innerHTML =
+    rows.map(r => `<div class="done-row"><span class="done-lbl">${r.l}</span><span class="done-val">${r.v}</span></div>`).join("");
+  show("s-done");
+}
+
+function retake() {
+  ans = []; cur = 0; curType = null;
+  ["f-company","f-uname","f-dept","f-email","f-memo"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("f-rank").value = "";
+  document.querySelectorAll(".field").forEach(f => f.classList.remove("has-err"));
+  show("s-intro");
+}
+
+function copyResult() {
+  if (!curType) return;
+  const txt = `[SAP Joule AI MBTI 진단 결과]\n유형: ${curType.name} (${curType.en})\n\n${curType.desc}\n\n#SAPJoule #S4HANA #AIMBTI`;
+  navigator.clipboard && navigator.clipboard.writeText(txt).then(() => {
+    const btns = document.querySelectorAll(".action-btn");
+    const b = btns[0]; const orig = b.innerHTML;
+    b.innerHTML = "✅ 복사됨!";
+    setTimeout(() => b.innerHTML = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>
